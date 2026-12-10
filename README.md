@@ -27,7 +27,7 @@ Real, active tools sourced straight from my GitHub - not placeholders. Each one 
 - **[Movie Alert](https://arora-sir.github.io/movie-alert/)** - Telegram bot that pings you the instant a movie opens for booking on BookMyShow. Runs serverless on GitHub Actions. *(Private repository.)*
 - **[GharBook](https://arora-sir.github.io/gharbook/)**. Daily household expenses for the whole family, on Android. [Get it on Google Play](https://play.google.com/store/apps/details?id=com.mohitarora.gharbook).
 - **[Backend Masterclass](https://arora-sir.github.io/interview-prep/)**. Java and backend interview preparation with 28 topics. [Live site](https://interviewprep.mohitarora.me/backend/). *(Private repository.)*
-- **[Aarti Sangam](https://arora-sir.github.io/aarti-sangam/)**. Keeps aarti lyrics in step on every family member's phone. [Live site](https://diwaliaarti.mohitarora.me).
+- **[Aarti Sangam](https://arora-sir.github.io/aarti-sangam/)**. Keeps aarti lyrics in step on every family member's phone. [Lyrics demo](https://aartidemo.mohitarora.me) and [source](https://github.com/Arora-Sir/aarti-sangam).
 
 ## Contact
 
