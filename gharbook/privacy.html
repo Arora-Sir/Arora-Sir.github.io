@@ -10,7 +10,7 @@
 <main>
 <nav><a href="index.html">Home</a><a href="privacy.html">Privacy policy</a><a href="delete.html">Delete data</a></nav>
 <h1>Privacy policy</h1>
-<p class="muted">GharBook for Android. Last updated 12 December 2026.</p>
+<p class="muted">GharBook for Android. Last updated 20 December 2026.</p>
 
 <p>GharBook keeps a record of what you spend and receive each day. Everything works on your phone without an account. Signing in is optional and only needed for cloud backup and for sharing expenses in groups.</p>
 
@@ -23,12 +23,19 @@
 <li><strong>Your entries, tags, repeats and saved items</strong>, so they come back after you reinstall or change phones.</li>
 <li><strong>Groups</strong>: the entries of a group, how each expense is split, recorded payments, and the name and email of each member are visible to every member of that group.</li>
 <li><strong>Names of other people</strong> that you type, for example a friend who has not joined yet. The name is stored in the group and shown to its members.</li>
+<li><strong>Group history</strong>: who added, changed, deleted or restored an entry or a payment, with their name, so members can see what happened and bring a deleted entry back. Lines are removed after 180 days. When you delete your account, your name in them becomes "Former member".</li>
 <li><strong>An optional UPI ID</strong> that you or a group member enter for yourself or for a name. It is shown only to the members of that group and is never used to move money. GharBook never moves money.</li>
 </ul>
 <p>Cloud data is stored with Google Firebase (Authentication and Cloud Firestore). It is encrypted in transit. Access rules allow only you, and members of a group you joined, to read it. You can delete it at any time, as described below.</p>
 
+<h2>Checking that requests come from the app</h2>
+<p>Once you sign in, GharBook uses Firebase App Check with Google Play Integrity, so the cloud can tell that a request comes from a real copy of the app. Google Play checks the app and the device and returns a short lived token. GharBook does not receive details about your device from this check.</p>
+
 <h2>Bill scanning</h2>
 <p>When you scan a bill, the photo is read on your phone with Google ML Kit text recognition. GharBook does not upload the photo and does not keep it after reading. ML Kit is part of Google Play services and may send technical diagnostics about its own use, such as device and app information and performance.</p>
+
+<h2>Exchange rates</h2>
+<p>When you choose a foreign currency or view the currency list, GharBook asks a public exchange rate service for today's rates. It uses open.er-api.com as the primary service and api.frankfurter.dev as a fallback. The only app data in the request is the currency code or codes. The service also receives your IP address when your phone connects.</p>
 
 <h2>Contacts</h2>
 <p>Adding a member from your contacts uses the system contact picker. GharBook reads only the contact you choose and has no contacts permission.</p>
