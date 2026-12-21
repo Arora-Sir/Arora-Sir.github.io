@@ -21,7 +21,7 @@
 <ul>
 <li><strong>Your Google account name, email address and account identifier</strong>, to sign you in, keep your account data together and allow group invitations.</li>
 <li><strong>Your optional display name and username</strong>, if you save a cloud profile. Your display name can be shared with group members. Signed-in users can check an exact username.</li>
-<li><strong>Your entries and notes, tags, repeats, saved items and personal currency preference</strong>, so they come back after you reinstall or change phones.</li>
+<li><strong>Your entries, which can include purchase and payment records, notes, tags, repeats, saved items and personal currency preference</strong>, so they come back after you reinstall or change phones.</li>
 <li><strong>Groups</strong>: the entries of a group, how each expense is split, recorded payments, and the name and email of each member are visible to every member of that group.</li>
 <li><strong>Names of other people</strong> that you type, for example a friend who has not joined yet. The name is stored in the group and shown to its members.</li>
 <li><strong>Group history</strong>: who added, changed, deleted or restored an entry or a payment, with their name, so members can see what happened and bring a deleted entry back. Lines are removed after 180 days. When you delete your account, your name in them becomes "Former member".</li>
@@ -43,7 +43,7 @@
 <p>Adding a member from your contacts uses the system contact picker. GharBook reads only the contact you choose and has no contacts permission.</p>
 
 <h2>Crash reports</h2>
-<p>When the app crashes, a crash report is sent through Firebase Crashlytics. It contains the error, the phone model, the Android version and an installation identifier. It does not contain your entries or amounts.</p>
+<p>Firebase Crashlytics sends crash reports with the error, phone model, Android version and an installation identifier. Its Firebase Sessions component also sends technical information and the time the app came to the foreground for crash and performance metrics. GharBook does not attach your entries or amounts to these reports.</p>
 
 <h2>What GharBook does not do</h2>
 <ul>
