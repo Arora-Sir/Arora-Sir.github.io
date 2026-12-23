@@ -10,7 +10,7 @@
 <main>
 <nav><a href="index.html">Home</a><a href="privacy.html">Privacy policy</a><a href="delete.html">Delete data</a></nav>
 <h1>Privacy policy</h1>
-<p class="muted">GharBook for Android. Last updated 21 December 2026.</p>
+<p class="muted">GharBook for Android. Last updated 23 December 2026.</p>
 
 <p>GharBook keeps a record of what you spend and receive each day. Basic expense tracking works on your phone without an account. Signing in is optional and enables cloud backup, cloud profiles and shared groups.</p>
 
@@ -20,7 +20,8 @@
 <h2>Data in the cloud, only after you sign in</h2>
 <ul>
 <li><strong>Your Google account name, email address and account identifier</strong>, to sign you in, keep your account data together and allow group invitations.</li>
-<li><strong>Your optional display name and username</strong>, if you save a cloud profile. Your display name can be shared with group members. Signed-in users can check an exact username.</li>
+<li><strong>Your optional display name and username</strong>, if you save a cloud profile. Your display name can be shared with group members. Signed-in users can check an exact username and see the optional profile preview (display name, avatar, and Google photo URL if you enabled username visibility) to confirm they picked the right person.</li>
+<li><strong>Friend and group requests by username</strong>: when someone sends a request to an exact username, a pending request stores the sender's display name, username, avatar code, and optional photo URL until the recipient accepts or declines. The recipient's email is never exposed before acceptance. Requests are removed when deleted or when the account is deleted.</li>
 <li><strong>Your entries, which can include purchase and payment records, notes, tags, repeats, saved items and personal currency preference</strong>, so they come back after you reinstall or change phones.</li>
 <li><strong>Groups</strong>: the entries of a group, how each expense is split, recorded payments, and the name and email of each member are visible to every member of that group.</li>
 <li><strong>Names of other people</strong> that you type, for example a friend who has not joined yet. The name is stored in the group and shown to its members.</li>
@@ -56,10 +57,10 @@
 <p>Encrypted backup files are saved to the place you choose. Keep the passphrase to restore them. This device keeps the folder permission and an Android Keystore-protected key for scheduled backups. GharBook does not transfer that key or folder permission to its cloud service.</p>
 
 <h2>Optional Google photo</h2>
-<p>If you choose your Google photo in Profile, the device fetches it from Google over HTTPS and keeps a small copy in memory. This setting applies only to that device. GharBook does not include the photo in cloud sync, backups or the avatar it shares with your groups. You can turn off the photo in Profile.</p>
+<p>If you choose your Google photo in Profile, the device fetches it from Google's HTTPS image hosts and caches a small copy locally (cleared on sign-out). By default, GharBook shares only the photo URL with people in your groups and 1-to-1 friends, or you can switch it to this phone only or also allow it on exact username lookup previews. GharBook never copies the photo image bytes into Firestore or local backups.</p>
 
 <h2>Voice entry</h2>
-<p>Voice entry is off in the GharBook 1.3.0 Google Play release.</p>
+<p>Voice entry is off in the GharBook Google Play release.</p>
 
 <h2>Deleting your data</h2>
 <p>In the app, open Settings, tap your Google account and choose the cloud account deletion option. GharBook removes your personal cloud data and leaves your groups. Shared group records can remain for other members. See <a href="delete.html">Delete your data</a> for the exact options, what remains, and how to request deletion without the app.</p>
