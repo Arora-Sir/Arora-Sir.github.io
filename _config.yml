@@ -1,0 +1,3 @@
+# GitHub Pages skips dot folders unless they are listed, and Android reads .well-known to open invite links in the app
+include:
+  - .well-known
