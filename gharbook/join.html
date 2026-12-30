@@ -10,8 +10,8 @@
 </head>
 <body>
 <main>
-<h1>You're invited to GharBook</h1>
-<p class="muted">Share home expenses and see who owes whom.</p>
+<h1 id="heading">You're invited to GharBook</h1>
+<p class="muted" id="lead">Share home expenses and see who owes whom.</p>
 
 <div class="card" id="invite" hidden>
 <h2>Your invite code</h2>
@@ -19,6 +19,11 @@
 <p><a class="button" id="open">Open in GharBook</a></p>
 <p><a class="button" id="get">Get it on Google Play</a></p>
 <p class="muted">If the app doesn't pick up the code, open GharBook, go to Groups, tap Join with code and type it.</p>
+</div>
+
+<div class="card" id="group" hidden>
+<p><a class="button" id="open-group">Open in GharBook</a></p>
+<p class="muted">Use the account that already belongs to this group.</p>
 </div>
 
 <div class="card" id="plain">
@@ -31,6 +36,17 @@
 <script>
 // NOTE: The code sits after the hash, so the web server never receives it.
 (function () {
+  // NOTE: A group link opens a group this account already belongs to, so it carries no invite code.
+  var group = /^#g=([A-Za-z0-9_-]{1,180})$/.exec(location.hash || "");
+  if (group) {
+    document.title = "Open a GharBook group";
+    document.getElementById("heading").textContent = document.title;
+    document.getElementById("lead").hidden = true;
+    document.getElementById("open-group").href = "intent://arora-sir.github.io/gharbook/join#g=" + group[1] + "#Intent;scheme=https;package=com.mohitarora.gharbook;end";
+    document.getElementById("group").hidden = false;
+    document.getElementById("plain").hidden = true;
+    return;
+  }
   var found = /[#&?]c=([A-Za-z0-9]{6,32})/.exec(location.hash || "");
   if (!found) return;
   var code = found[1];
