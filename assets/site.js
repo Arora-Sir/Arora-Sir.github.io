@@ -39,9 +39,11 @@
   });
 })();
 
-/* Live GitHub star counts. Elements carry a static "last known" count as markup (so the page
-   is correct even with JS off or the API unreachable); this replaces it with the live number,
-   cached per tab session so hopping between the 7 pages doesn't refetch every repo every time. */
+/* Live GitHub star counts with batched fetching and persistent last-known-good caching.
+   Elements carry a static verified count in HTML (synced daily by GitHub Actions).
+   On load, any saved localStorage count renders immediately, then a single batched API call
+   refreshes all public repos when the 1-hour cache expires. Failed, rate-limited, or invalid
+   responses never overwrite a saved positive count. */
 (() => {
   const starEls = Array.from(document.querySelectorAll("[data-repo-stars]"));
 
@@ -49,51 +51,153 @@
     return;
   }
 
+  const STORAGE_KEY = "gh_stars_lkg_v1";
   const CACHE_TTL_MS = 60 * 60 * 1000;
+  const FETCH_TIMEOUT_MS = 8000;
 
-  const formatStars = (count) => `★ ${count.toLocaleString()} star${count === 1 ? "" : "s"}`;
+  const isPositiveInt = (value) =>
+    typeof value === "number" && Number.isInteger(value) && value > 0;
 
-  const readCache = (repo) => {
+  const isValidCount = (value) =>
+    typeof value === "number" && Number.isInteger(value) && value >= 0;
+
+  const formatStars = (count) =>
+    `★ ${count.toLocaleString("en-US")} star${count === 1 ? "" : "s"}`;
+
+  const parseStaticCount = (text) => {
+    const match = String(text || "").replace(/,/g, "").match(/(\d+)/);
+    return match ? Number(match[1]) : 0;
+  };
+
+  const readStore = () => {
     try {
-      const raw = sessionStorage.getItem(`gh_stars:${repo}`);
-      if (!raw) return null;
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { counts: {}, fetchedAt: 0 };
       const parsed = JSON.parse(raw);
-      if (Date.now() - parsed.fetchedAt > CACHE_TTL_MS) return null;
-      return parsed.count;
+      if (!parsed || typeof parsed !== "object") return { counts: {}, fetchedAt: 0 };
+      const counts = {};
+      if (parsed.counts && typeof parsed.counts === "object") {
+        Object.keys(parsed.counts).forEach((key) => {
+          if (isValidCount(parsed.counts[key])) {
+            counts[key] = parsed.counts[key];
+          }
+        });
+      }
+      const fetchedAt =
+        typeof parsed.fetchedAt === "number" && Number.isFinite(parsed.fetchedAt)
+          ? parsed.fetchedAt
+          : 0;
+      return { counts, fetchedAt };
+    } catch {
+      return { counts: {}, fetchedAt: 0 };
+    }
+  };
+
+  const writeStore = (store) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch {
+      // Storage unavailable (private mode or quota limit). UI updates still apply.
+    }
+  };
+
+  const fetchJson = async (url) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (!res.ok) return null;
+      return await res.json();
     } catch {
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   };
 
-  const writeCache = (repo, count) => {
-    try {
-      sessionStorage.setItem(`gh_stars:${repo}`, JSON.stringify({ count, fetchedAt: Date.now() }));
-    } catch {
-      // sessionStorage unavailable (private mode, quota) - live count still applied to the page,
-      // just not cached for the next navigation.
-    }
+  const applyCount = (el, count) => {
+    if (!isValidCount(count)) return;
+    const current = parseStaticCount(el.textContent);
+    if (count === 0 && current > 0) return;
+    el.textContent = formatStars(count);
   };
 
+  const reposNeeded = Array.from(
+    new Set(starEls.map((el) => el.dataset.repoStars).filter(Boolean))
+  );
+  const store = readStore();
+
+  // Immediately apply last-known-good saved counts so returning visitors stay fresh offline.
   starEls.forEach((el) => {
     const repo = el.dataset.repoStars;
+    if (repo && isValidCount(store.counts[repo])) {
+      applyCount(el, store.counts[repo]);
+    }
+  });
 
-    const cached = readCache(repo);
-    if (cached !== null) {
-      el.textContent = formatStars(cached);
+  const allCached = reposNeeded.every((repo) => isValidCount(store.counts[repo]));
+  const isFresh = store.fetchedAt > 0 && Date.now() - store.fetchedAt < CACHE_TTL_MS;
+  if (allCached && isFresh) {
+    return;
+  }
+
+  const refresh = async () => {
+    const owners = Array.from(
+      new Set(
+        reposNeeded
+          .map((full) => full.split("/")[0])
+          .filter(Boolean)
+      )
+    );
+    const updatedCounts = { ...store.counts };
+    let sawAnySuccess = false;
+
+    for (const owner of owners) {
+      const list = await fetchJson(
+        `https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100`
+      );
+      if (Array.isArray(list)) {
+        sawAnySuccess = true;
+        list.forEach((item) => {
+          if (!item || typeof item.full_name !== "string") return;
+          const count = item.stargazers_count;
+          if (!isValidCount(count)) return;
+          if (isPositiveInt(count) || !(item.full_name in updatedCounts)) {
+            updatedCounts[item.full_name] = count;
+          }
+        });
+      }
+    }
+
+    // Fallback per repo only when missing from the batched user listing (e.g. >100 repos).
+    const missing = reposNeeded.filter((repo) => !isValidCount(updatedCounts[repo]));
+    await Promise.all(
+      missing.map(async (repo) => {
+        const data = await fetchJson(`https://api.github.com/repos/${repo}`);
+        if (!data || !isValidCount(data.stargazers_count)) return;
+        sawAnySuccess = true;
+        if (isPositiveInt(data.stargazers_count) || !(repo in updatedCounts)) {
+          updatedCounts[repo] = data.stargazers_count;
+        }
+      })
+    );
+
+    if (!sawAnySuccess) {
       return;
     }
 
-    fetch(`https://api.github.com/repos/${repo}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data || typeof data.stargazers_count !== "number") {
-          return;
-        }
-        el.textContent = formatStars(data.stargazers_count);
-        writeCache(repo, data.stargazers_count);
-      })
-      .catch(() => {
-        // Offline or rate-limited - leave the static fallback count already in the markup.
-      });
-  });
+    starEls.forEach((el) => {
+      const repo = el.dataset.repoStars;
+      if (repo && isValidCount(updatedCounts[repo])) {
+        applyCount(el, updatedCounts[repo]);
+      }
+    });
+
+    writeStore({ counts: updatedCounts, fetchedAt: Date.now() });
+  };
+
+  refresh();
 })();
